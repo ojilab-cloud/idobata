@@ -62,7 +62,7 @@ MVP 実装済み(Domain / Application / D1 persistence / Queue consumer / Webhoo
 
 OJILab が作成したコードと文書には [MIT No Attribution（MIT-0）](LICENSE) を適用します。第三者コードには各権利者のライセンスが適用され、ルートの LICENSE で再許諾するものではありません。
 
-CI は GitHub-hosted の `ubuntu-24.04` で `contents: read` のみを使い、OIDC 権限を持ちません。無圧縮の `release.tar` の生成と検査まで行い、artifact はアップロードしません。呼び出し元の `release.yml` がないため、`idobata-build.yml` による署名付き配布はまだ起動しません。有効化の手順は後続の変更で追加します。payload は Worker entry、静的資産、SQL migrations のみで、生成 Wrangler 設定や assets 制御ファイルは含めません。共通 CD の有効化と本番受入れは別途確認が必要です。アプリ側の 24 時間上限と refresh 禁止は変更しません。
+main push の Release workflow は、GitHub Release `sha-<source SHA 先頭 12 桁>` に `release.tar` と `release.tar.sigstore.json` の二つを公開します。利用時は [署名と来歴の検証手順](docs/infrastructure/deployment.md#利用者による署名と来歴の検証) に従い、展開前に signer、source、repository ID を照合してください。tar は最大 128 MiB の無圧縮 ustar で、Worker entry、静的資産、SQL migrations のみを含み、生成 Wrangler 設定や assets 制御ファイルは含みません。CI は GitHub-hosted の `ubuntu-24.04` で動作し、権限は `contents: read` のみです。共通 CD の有効化と本番受入れは別途確認が必要です。アプリ側の 24 時間上限と refresh 禁止は変更しません。
 
 公開・運用の必須条件は [資格台帳](docs/infrastructure/security.md) と [MCP 移行手順](docs/interfaces/mcp.md) を参照してください。
 Access の team domain / AUD の設定と、`OAUTH_KV_V2` に割り当てた namespace が移行時に未使用・専用であることは、引き続き受入れの確認対象です。MCP 権限は MCP_CLIENTS_JSON と ACTOR_SCOPES_JSON の両方で明示します。

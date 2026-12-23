@@ -229,7 +229,8 @@ test("application has no deployment command or production credentials", async ()
   const ci = await readFile(".github/workflows/ci.yml", "utf8");
   assert.match(ci, /name: CI\n/);
   assert.doesNotMatch(ci, /secrets\.|CLOUDFLARE_|load-secrets|wrangler deploy|environment:/);
-  await assert.rejects(readFile(".github/workflows/release.yml"), /ENOENT/);
+  const release = await readFile(".github/workflows/release.yml", "utf8");
+  assert.doesNotMatch(release, /secrets\.|CLOUDFLARE_|load-secrets|wrangler deploy|environment:/);
   const pkg = JSON.parse(await readFile("package.json", "utf8"));
   assert.equal(pkg.name, "idobata");
   assert(!Object.keys(pkg.scripts).some((name) => name.startsWith("deploy")));

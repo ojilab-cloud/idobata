@@ -164,4 +164,4 @@ Destination config の保存方式が複雑化した場合にのみ、Infrastruc
 
 Node は `.node-version`、pnpm は `packageManager` に合わせ、`pnpm install --frozen-lockfile` 後に CI と同じ検査を行う。`pnpm build` 後に `pnpm release:pack` と `pnpm release:check` で Worker entry、静的資産、SQL migrations だけの `release.tar` を検査する。生成設定や制御ファイル、ローカル機密情報は配布しない。
 
-CI は GitHub-hosted の `ubuntu-24.04` で `contents: read` のみを使い、OIDC 権限を持たない。`release.tar` の生成と検査まで行い、artifact はアップロードしない。`idobata-build.yml` を呼び出す `release.yml` が存在しないため、署名付き配布は未起動であり、有効化の手順は後続の変更で追加する。このリポジトリから本番へ配備する workflow はない。成果物形式と検査手順は [deployment.md](deployment.md)、配備時の受入れ条件は [配備時の受入れ条件](deployment.md#配備時の受入れ条件) を参照する。
+CI は GitHub-hosted の `ubuntu-24.04` で動作し、権限は `contents: read` のみとする。main push の Release workflow は、固定した builder で生成・署名した `release.tar` と `release.tar.sigstore.json` を GitHub Release `sha-<source SHA 先頭 12 桁>` に公開する。tar の上限は 128 MiB で、Actions artifact はジョブ間の一時転送だけに使う。利用者と共通 CD は [署名と来歴の検証](deployment.md#利用者による署名と来歴の検証) を行ってから payload を扱う。このリポジトリには本番への配備 workflow はない。成果物形式とローカル検査は [deployment.md](deployment.md)、配備時の受入れ条件は [配備時の受入れ条件](deployment.md#配備時の受入れ条件) を参照する。

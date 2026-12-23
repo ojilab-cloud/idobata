@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
 import { resolve, join } from "node:path";
 import test from "node:test";
 import { buildRelease, rejectEnvironmentFiles } from "./build.mjs";
@@ -35,7 +35,7 @@ function run(script, root, extra = {}) {
   });
 }
 
-test("builder is callable only, with no signing or publishing entry point in root A", () => {
+test("builder stays callable only after adding the separate child B release caller", () => {
   assert.match(header, /^name: Idobata isolated builder\n\non:\n  workflow_call:\n    outputs:\n/u);
   assert.match(header, /\npermissions: \{\}\n\njobs:\n$/u);
   assert.deepEqual([...header.matchAll(/^  ([\w-]+):/gmu)].map(match => match[1]), ["workflow_call"]);
@@ -45,8 +45,10 @@ test("builder is callable only, with no signing or publishing entry point in roo
     assert(header.includes('value: ${{ jobs.attest.outputs.' + key + ' }}'));
   }
   assert.doesNotMatch(source, /\b(?:inputs|secrets|vars)\s*[.:]|workflow_dispatch|\n(?:env|concurrency):/u);
-  assert.throws(() => readFileSync(".github/workflows/release.yml"), /ENOENT/u);
-  assert.throws(() => readdirSync("release"), /ENOENT/u);
+  const release = readFileSync(".github/workflows/release.yml", "utf8");
+  assert.match(release, /uses: ojilab-cloud\/idobata\/\.github\/workflows\/idobata-build\.yml@[a-f0-9]{40}\n/u);
+  assert.doesNotMatch(release, /uses: \.\/\.github\/workflows\//u);
+  assert.match(release, /--signer-workflow 'ojilab-cloud\/idobata\/\.github\/workflows\/idobata-build\.yml'/u);
 });
 
 test("builder isolates permissions, checkout, environment and pinned actions", () => {
