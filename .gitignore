@@ -1,0 +1,8 @@
+node_modules/
+dist/
+release.tar
+.wrangler/
+.dev.vars
+CLAUDE.local.md
+public/static/app.css
+.ui-check/

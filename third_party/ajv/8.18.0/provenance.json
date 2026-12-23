@@ -1,0 +1,12 @@
+{
+  "name": "ajv",
+  "version": "8.18.0",
+  "license": "MIT",
+  "dist": {
+    "tarball": "https://registry.npmjs.org/ajv/-/ajv-8.18.0.tgz",
+    "integrity": "sha512-PlXPeEWMXMZ7sPYOHqmDyCJzcfNrUr3fGNKtezX14ykXOEIvyK81d+qydx89KY5O71FKMPaQ2vBfBFI5NHR63A=="
+  },
+  "files": {
+    "LICENSE": "a05350a88e318e4f5f2c2a1ff1e2e88daa4dd38e6e78b71cccae422bdc762cc3"
+  }
+}

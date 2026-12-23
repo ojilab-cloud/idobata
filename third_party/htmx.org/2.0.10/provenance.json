@@ -1,0 +1,12 @@
+{
+  "name": "htmx.org",
+  "version": "2.0.10",
+  "license": "0BSD",
+  "dist": {
+    "tarball": "https://registry.npmjs.org/htmx.org/-/htmx.org-2.0.10.tgz",
+    "integrity": "sha512-kdeJe7ZVwaS6QMz/ebBIVtZdpwen6L0OQ5GOhPV9MKBb196TCZeZu4yA7ZIQsaLKv7EpXz+So7KSXNuHXhj7Cw=="
+  },
+  "asset": "public/static/htmx.min.js",
+  "assetSha256": "71ea67185bfa8c98c39d31717c6fce5d852370fcdfd129db4543774d3145c0de",
+  "licenseSha256": "d3d2456f76414f2456104660ebd65aff1c04cd7966b942bdabd63f3cdb316a38"
+}

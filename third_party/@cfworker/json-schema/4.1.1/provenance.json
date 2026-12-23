@@ -1,0 +1,17 @@
+{
+  "name": "@cfworker/json-schema",
+  "version": "4.1.1",
+  "license": "MIT",
+  "dist": {
+    "tarball": "https://registry.npmjs.org/@cfworker/json-schema/-/json-schema-4.1.1.tgz",
+    "integrity": "sha512-gAmrUZSGtKc3AiBL71iNWxDsyUC5uMaKKGdvzYsBoTW/xi42JQHl7eKV2OYzCUqvc+D2RCcf7EXY2iCyFIk6og=="
+  },
+  "licenseSource": {
+    "url": "https://raw.githubusercontent.com/cfworker/cfworker/5409fdc2bd144f68e8b28c61c71fcb16600000a6/LICENSE.md",
+    "gitHead": "5409fdc2bd144f68e8b28c61c71fcb16600000a6",
+    "reason": "The npm tarball does not contain a license file; use the repository license at its npm gitHead."
+  },
+  "files": {
+    "LICENSE.md": "376944252ab78ca6b41aee44ddea8894927ee67891e77e61eb9d59af63e35094"
+  }
+}

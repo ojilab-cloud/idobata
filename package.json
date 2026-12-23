@@ -1,0 +1,49 @@
+{
+  "name": "idobata",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT-0",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": "24.x"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "node scripts/release/archive.mjs sources && pnpm build:css && vite build && node scripts/third-party-licenses.mjs --check --bundle",
+    "build:css": "tailwindcss -i styles/app.css -o public/static/app.css --minify",
+    "release:pack": "node scripts/release/archive.mjs pack release.tar",
+    "release:check": "node scripts/release/archive.mjs check release.tar",
+    "test:release": "node --test scripts/release/*.test.mjs scripts/third-party-licenses.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "vitest run && vitest run -c vitest.workers.config.ts",
+    "test:unit": "vitest run",
+    "test:d1": "vitest run -c vitest.workers.config.ts",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.5.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "hono": "^4.13.27",
+    "tslog": "^5.1.0",
+    "uuid": "^14.0.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.11",
+    "@cloudflare/vite-plugin": "1.72.3",
+    "@cloudflare/vitest-plugin": "1.12.1",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@tailwindcss/cli": "^4.3.3",
+    "@tsconfig/strictest": "^2.0.8",
+    "@types/node": "26.4.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^4.1.12",
+    "wrangler": "4.175.0"
+  }
+}
