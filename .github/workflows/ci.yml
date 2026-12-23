@@ -16,8 +16,70 @@ permissions:
 
 jobs:
   test:
+    if: ${{ !(github.repository == 'ojilab-cloud/idobata' && github.ref == 'refs/heads/main' && github.event_name == 'push') }}
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Enable pnpm
+        run: corepack enable
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Lint
+        run: pnpm lint
+      - name: Release guard tests (offline)
+        run: pnpm test:release
+      - name: Unit tests
+        run: pnpm test:unit
+      - name: D1 integration tests
+        run: pnpm test:d1
+      - name: Build
+        run: pnpm build
+      - name: Verify built Worker and assets
+        run: |
+          pnpm release:pack
+          pnpm release:check
+
+  monitored:
+    if: ${{ github.repository == 'ojilab-cloud/idobata' && github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: cicd-sensor
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Require Takumi bot configuration
+        env:
+          BOT_ID: ${{ vars.TAKUMI_SENSOR_BOT_ID }}
+        run: test -n "$BOT_ID"
+      - id: auth
+        name: Authenticate to Shisho Cloud for trace delivery
+        uses: flatt-security/shisho-cloud-action@85917b87b9344f2d6de761ac2c8ef4433775bcf3 # v1.2.0
+        with:
+          bot-id: ${{ vars.TAKUMI_SENSOR_BOT_ID }}
+          export-token: true
+          expires-in-minutes: 25
+      - name: Require Takumi Manager authentication
+        env:
+          MANAGER_TOKEN: ${{ steps.auth.outputs.token }}
+        run: test -n "$MANAGER_TOKEN"
+      - name: Start cicd-sensor (Takumi Manager)
+        uses: cicd-sensor/cicd-sensor-action@a3012dd223e148a4d941e5fe456d275c9127746c # v0.0.42
+        with:
+          cicd-sensor-version: v0.0.50
+          manager-url: https://manager.cicdsensor.cloud.shisho.dev
+          manager-token: ${{ steps.auth.outputs.token }}
+          enable-html-report: false
+          enable-debug: false
+          enable-attestation-artifact: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false

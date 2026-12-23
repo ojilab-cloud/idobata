@@ -56,7 +56,10 @@ function validate(w) {
   assert.deepEqual([...w.matchAll(/^  ([a-z]+):\n/gm)].map(m => m[1]), ['push', 'ci', 'build', 'verify', 'publish']);
   const ciJob = job(w, 'ci');
   assert.ok(ciJob.startsWith('    runs-on: ubuntu-24.04\n    steps:\n'));
-  assert.equal(ciJob.trimEnd(), `${job(ci, 'test').trimEnd()}\n    permissions:\n      contents: read`);
+  // CI's read-only path has an event gate; release still runs every original step.
+  const testJob = job(ci, 'test');
+  assert.match(testJob, /^    if: \$\{\{ !\(github\.repository == 'ojilab-cloud\/idobata' && github\.ref == 'refs\/heads\/main' && github\.event_name == 'push'\) \}\}\n/);
+  assert.equal(ciJob.trimEnd(), `${testJob.slice(testJob.indexOf('\n') + 1).trimEnd()}\n    permissions:\n      contents: read`);
   assert.equal(policy.allowedSignerDigests.length, 1);
   const pinned = policy.allowedSignerDigests[0];
   assert.equal([...script(job(w, 'verify')).matchAll(/^signer='([a-f0-9]{40})'$/gm)].length, 1);

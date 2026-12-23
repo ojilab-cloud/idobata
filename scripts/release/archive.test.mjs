@@ -228,7 +228,9 @@ test("archive and payload reject sizes above the shared 128 MiB limit", async (t
 test("application has no deployment command or production credentials", async () => {
   const ci = await readFile(".github/workflows/ci.yml", "utf8");
   assert.match(ci, /name: CI\n/);
-  assert.doesNotMatch(ci, /secrets\.|CLOUDFLARE_|load-secrets|wrangler deploy|environment:/);
+  // Only the trace-delivery environment is allowed, never a deployment one.
+  assert.equal((ci.match(/^    environment: cicd-sensor$/gm) ?? []).length, 1);
+  assert.doesNotMatch(ci.replace(/^    environment: cicd-sensor\n/m, ""), /secrets\.|CLOUDFLARE_|load-secrets|wrangler deploy|environment:/);
   const release = await readFile(".github/workflows/release.yml", "utf8");
   assert.doesNotMatch(release, /secrets\.|CLOUDFLARE_|load-secrets|wrangler deploy|environment:/);
   const pkg = JSON.parse(await readFile("package.json", "utf8"));
