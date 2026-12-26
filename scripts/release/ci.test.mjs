@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
@@ -17,16 +18,15 @@ function validate(text) {
   assert.doesNotMatch(jobs.test, /id-token:|environment:|sensor|shisho/);
   assert.equal((text.match(/id-token: write/g) ?? []).length, 1);
   assert.doesNotMatch(text, /continue-on-error:|always\(\)|secrets\.|attestations:|contents: write/);
-  // Preserve the complete original workload, not just a representative command.
-  const original = spawnSync('git', ['show', '113613e33649d12f0870ff63e22c9b4a7c48bdd0:.github/workflows/ci.yml'], { encoding: 'utf8' });
-  const shallow = spawnSync('git', ['rev-parse', '--is-shallow-repository'], { encoding: 'utf8' });
-  assert.equal(shallow.status, 0, shallow.stderr);
-  if (shallow.stdout.trim() !== 'true') assert.equal(original.status, 0, original.stderr);
-  // Only shallow Actions checkouts may omit B; full-history checks must fail
-  // rather than silently substituting a potentially modified release workload.
+  // Pin B's complete checkout-onward workload (113613e33649d12f0870ff63e22c9b4a7c48bdd0)
+  // independently of both current workflows and available checkout history.
+  const reference = 'f23938701411375e6e9ec8e72a01a6bcd629cbc2e292ff6cbf07308670b218ec';
   const release = readFileSync('.github/workflows/release.yml', 'utf8');
-  const reference = original.status === 0 ? original.stdout.slice(original.stdout.indexOf(checkout)).trimEnd() : release.split('    steps:\n')[1].split('    permissions:')[0].trimEnd();
-  for (const section of Object.values(jobs)) assert.equal(section.slice(section.indexOf(checkout)).trimEnd(), reference);
+  const releaseSteps = release.split('    steps:\n')[1].split('    permissions:')[0];
+  for (const [name, section] of Object.entries({ ...jobs, release: releaseSteps })) {
+    const workload = section.slice(section.indexOf(checkout)).trimEnd();
+    assert.equal(createHash('sha256').update(workload).digest('hex'), reference, `${name} must preserve the complete original CI workload`);
+  }
 }
 
 test('ordinary CI has exactly one complete workload for each supported event and repository', () => {
